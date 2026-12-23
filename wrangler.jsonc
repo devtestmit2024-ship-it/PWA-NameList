@@ -1,0 +1,1 @@
+{"name":"pwa-namelist-api","main":"worker.mjs","compatibility_date":"2026-12-01","workers_dev":true,"d1_databases":[{"binding":"DB","database_name":"pwa-namelist-db","database_id":"e860bb7f-bce4-49c1-b5b3-54920c2710ae"}]}
