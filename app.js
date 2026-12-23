@@ -25,7 +25,18 @@ document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>page
 $('#personForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget.elements, firstName=f.firstName.value.trim();if(!firstName){f.firstName.setCustomValidity('กรุณากรอกชื่อ');f.firstName.reportValidity();f.firstName.setCustomValidity('');return}const p={side:currentSide,prefix:f.prefix.value.trim(),firstName,lastName:f.lastName.value.trim(),groupId:f.groupId.value,amount:Number(f.amount.value)};try{await api('people'+(personEdit?'/'+encodeURIComponent(personEdit):''),personEdit?'PUT':'POST',p);$('#personDialog').close();await refreshData();notice('บันทึกรายชื่อแล้ว')}catch(err){alert(err.message)}};
 $('#groupForm').onsubmit=async e=>{e.preventDefault();const field=e.currentTarget.elements.name,name=field.value.trim();if(!name){field.setCustomValidity('กรุณากรอกชื่อกลุ่ม');field.reportValidity();field.setCustomValidity('');return}if(data.groups.some(g=>g.name.toLocaleLowerCase()===name.toLocaleLowerCase()&&g.id!==groupEdit)){field.setCustomValidity('มีชื่อกลุ่มนี้แล้ว');field.reportValidity();field.setCustomValidity('');return}try{await api('groups'+(groupEdit?'/'+encodeURIComponent(groupEdit):''),groupEdit?'PUT':'POST',{name});$('#groupDialog').close();await refreshData();notice('บันทึกกลุ่มแล้ว')}catch(err){alert(err.message)}};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;let x;if(x=b.dataset.editPerson)openPerson(data.people.find(p=>p.id===x));else if(x=b.dataset.editGroup)openGroup(data.groups.find(g=>g.id===x));else if(x=b.dataset.deletePerson){if(confirm('ต้องการลบรายชื่อนี้ใช่หรือไม่?'))try{await api('people/'+encodeURIComponent(x),'DELETE');await refreshData();notice('ลบรายชื่อแล้ว')}catch(err){alert(err.message)}}else if(x=b.dataset.deleteGroup){if(confirm('ต้องการลบกลุ่มนี้ใช่หรือไม่? รายชื่อในกลุ่มจะยังคงอยู่โดยไม่ระบุกลุ่ม'))try{await api('groups/'+encodeURIComponent(x),'DELETE');await refreshData();notice('ลบกลุ่มแล้ว')}catch(err){alert(err.message)}}});
-render();refreshData().catch(err=>alert(err.message));if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
+render();refreshData().catch(err=>alert(err.message));
+if('serviceWorker' in navigator){
+ let reloading=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)return;reloading=true;location.reload()});
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>{
+  const showUpdate=()=>{if(registration.waiting&&navigator.serviceWorker.controller)$('#updateBanner').hidden=false};
+  const watch=worker=>worker?.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate()});
+  showUpdate();watch(registration.installing);registration.addEventListener('updatefound',()=>watch(registration.installing));
+  $('#updateNow').addEventListener('click',()=>{if(registration.waiting){$('#updateNow').disabled=true;registration.waiting.postMessage({type:'SKIP_WAITING'})}});
+  const check=()=>{if(navigator.onLine)registration.update().catch(console.error)};check();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});window.addEventListener('online',check);setInterval(check,60*60*1000);
+ }).catch(console.error);
+}
 
 // CSV exports contain all records for the currently selected side.
 const csvColumns=['กลุ่ม','คำนำหน้า','ชื่อ','นามสกุล','จำนวนเงิน'];
