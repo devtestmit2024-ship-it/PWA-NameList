@@ -8,3 +8,5 @@
 
 .people-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}@media(max-width:700px){#peoplePage .heading{align-items:flex-start;flex-wrap:wrap}.people-actions{justify-content:flex-start}.people-actions button{padding:10px 12px}}
 .update-banner{position:fixed;z-index:20;right:24px;bottom:24px;display:flex;align-items:center;gap:18px;padding:15px 16px;background:#fffefa;border:1px solid #dce7dc;border-radius:12px;box-shadow:0 12px 35px #23392d26}.update-banner strong,.update-banner small{display:block}.update-banner strong{font-size:13px;color:#294638}.update-banner small{font-size:11px;color:#859589;margin-top:5px}.update-banner .primary{padding:10px 14px}@media(max-width:480px){.update-banner{left:16px;right:16px;bottom:16px;justify-content:space-between;gap:10px}}
+
+tfoot td{background:#f4f7f1;border-top:1px solid #e4eae1;color:#315b50;font-weight:700}tfoot td.amount{text-align:right;white-space:nowrap}

@@ -1,4 +1,4 @@
-const CACHE='namelist-v9';
+const CACHE='namelist-v10';
 const ASSETS=['./','./index.html','./style.css','./app.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./vendor/xlsx.full.min.js','./vendor/mammoth.browser.min.js','./vendor/docx.iife.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting()});
